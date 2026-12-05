@@ -129,7 +129,7 @@ def process_job(job_id, source):
             # Center crop to a 9:16 portrait frame. Face tracking can be added as a separate vision service.
             vf = "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920"
             cmd = ["ffmpeg", "-y", "-ss", str(start), "-i", str(source), "-t", str(end-start),
-                   "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
+                   "-vf", vf, "-c:v", "libx264", "-preset", "ultrafast", "-crf", "21",
                    "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(out)]
             run(cmd)
             results.append({"id": clip_id, "title": f"Clip {i}", "start": round(start,1),
