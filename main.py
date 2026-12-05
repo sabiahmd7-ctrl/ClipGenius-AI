@@ -45,7 +45,7 @@ def transcribe(path):
     segments, info = model.transcribe(
     str(path),
     vad_filter=True,
-    word_timestamps=False,
+    word_timestamps=True,
     beam_size=1,
     condition_on_previous_text=False
     )
