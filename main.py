@@ -59,6 +59,25 @@ def transcribe(path):
                      "text": s.text.strip(), "words": words})
     return rows, getattr(info, "language", "unknown")
 
+def make_funny_commentary(transcript):
+    import random
+
+    jokes = [
+        "Bro really thought that was going to work. 💀",
+        "The confidence is there. The skills are still loading.",
+        "Nah, someone explain what just happened. 😂",
+        "This is not going according to the plan.",
+        "Bro just unlocked a brand new level of chaos.",
+        "I was not ready for that plot twist.",
+        "Somebody give this moment an award.",
+        "The legendary fail has entered the chat."
+    ]
+
+    if not transcript.strip():
+        return "No speech detected. The mystery continues. 💀"
+
+    return random.choice(jokes)
+
 def make_candidates(segments, total):
     # Rank transcript windows using speech density and attention-word signals.
     # This is a practical baseline, not a claim of human-level viral prediction.
