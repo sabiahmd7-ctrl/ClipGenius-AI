@@ -77,7 +77,18 @@ def make_funny_commentary(transcript):
         return "No speech detected. The mystery continues. 💀"
 
     return random.choice(jokes)
+def generate_commentary_voice(text, output_path):
+    import asyncio
+    import edge_tts
 
+    async def create_voice():
+        voice = edge_tts.Communicate(
+            text,
+            voice="en-US-GuyNeural"
+        )
+        await voice.save(str(output_path))
+
+    asyncio.run(create_voice())
 def make_candidates(segments, total):
     # Rank transcript windows using speech density and attention-word signals.
     # This is a practical baseline, not a claim of human-level viral prediction.
