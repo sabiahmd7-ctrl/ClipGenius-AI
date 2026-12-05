@@ -217,6 +217,40 @@ def process_job(job_id, source):
                    "-vf", vf, "-c:v", "libx264", "-preset", "ultrafast", "-crf", "21",
                    "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(out)]
             run(cmd)
+                        # Generate and add funny voice commentary
+            voice_path = OUTPUTS / f"{clip_id}_commentary.mp3"
+            mixed_path = OUTPUTS / f"{clip_id}_mixed.mp4"
+
+            try:
+                commentary_text = make_funny_commentary(transcript)
+                generate_commentary_voice(commentary_text, voice_path)
+
+                mix_cmd = [
+                    "ffmpeg", "-y",
+                    "-i", str(out),
+                    "-i", str(voice_path),
+                    "-filter_complex",
+                    "[0:a]volume=0.35[a0];"
+                    "[1:a]volume=1.3[a1];"
+                    "[a0][a1]amix=inputs=2:duration=first:dropout_transition=2[aout]",
+                    "-map", "0:v:0",
+                    "-map", "[aout]",
+                    "-c:v", "copy",
+                    "-c:a", "aac",
+                    "-b:a", "160k",
+                    "-movflags", "+faststart",
+                    str(mixed_path)
+                ]
+
+                run(mix_cmd)
+                mixed_path.replace(out)
+
+            except Exception as commentary_error:
+                print(f"Commentary skipped: {commentary_error}")
+
+            finally:
+                voice_path.unlink(missing_ok=True)
+                mixed_path.unlink(missing_ok=True)
             results.append({"id": clip_id, "title": f"Clip {i}", "start": round(start,1),
                             "end": round(end,1), "score": round(score,1),
                             "transcript": transcript[:420], "url": f"/clips/{clip_id}/video"})
