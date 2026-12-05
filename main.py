@@ -30,7 +30,7 @@ def get_model():
         if MODEL is None:
             from faster_whisper import WhisperModel
             # CPU mode is compatible with ordinary servers; set WHISPER_DEVICE=cuda if configured.
-            MODEL = WhisperModel(os.getenv("WHISPER_MODEL", "base"),
+            MODEL = WhisperModel(os.getenv("WHISPER_MODEL", "tiny"),
                                  device=os.getenv("WHISPER_DEVICE", "cpu"),
                                  compute_type=os.getenv("WHISPER_COMPUTE_TYPE", "int8"))
     return MODEL
@@ -42,7 +42,13 @@ def duration_of(path):
 
 def transcribe(path):
     model = get_model()
-    segments, info = model.transcribe(str(path), vad_filter=True, word_timestamps=True)
+    segments, info = model.transcribe(
+    str(path),
+    vad_filter=True,
+    word_timestamps=False,
+    beam_size=1,
+    condition_on_previous_text=False
+    )
     rows = []
     for s in segments:
         words = []
