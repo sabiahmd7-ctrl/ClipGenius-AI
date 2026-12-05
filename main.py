@@ -94,18 +94,69 @@ def make_candidates(segments, total):
 def escape_ass(s):
     return s.replace("\\", r"\\").replace("{", r"\{").replace("}", r"\}").replace("\n", " ")
 
-def build_srt(segments, start, end, path):
-    lines, idx = [], 1
+
+def ass_time(seconds):
+    cs = max(0, int(seconds * 100))
+    h = cs // 360000
+    m = (cs // 6000) % 60
+    s = (cs // 100) % 60
+    c = cs % 100
+    return f"{h}:{m:02}:{s:02}.{c:02}"
+
+
+def build_ass(segments, start, end, path):
+    header = """[Script Info]
+ScriptType: v4.00+
+PlayResX: 720
+PlayResY: 1280
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Arial,58,&H0000FFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,1,4,2,5,30,30,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+    lines = [header]
+
     for seg in segments:
-        if seg["end"] <= start or seg["start"] >= end:
-            continue
-        a, b = max(0, seg["start"]-start), min(end-start, seg["end"]-start)
-        def ts(t):
-            ms = int(t*1000); h=ms//3600000; ms%=3600000; m=ms//60000; ms%=60000; sec=ms//1000; ms%=1000
-            return f"{h:02}:{m:02}:{sec:02},{ms:03}"
-        lines += [str(idx), f"{ts(a)} --> {ts(max(a+0.15,b))}", seg["text"], ""]
-        idx += 1
-    path.write_text("\n".join(lines), encoding="utf-8")
+        words = [
+            w for w in seg.get("words", [])
+            if w["end"] > start and w["start"] < end
+        ]
+
+        for i in range(0, len(words), 5):
+            group = words[i:i + 5]
+            if not group:
+                continue
+
+            first = max(start, group[0]["start"]) - start
+            last = min(end, group[-1]["end"]) - start
+
+            if last <= first:
+                continue
+
+            caption = []
+            for w in group:
+                duration = max(1, int((w["end"] - w["start"]) * 100))
+                word = w["word"].replace("{", "").replace("}", "")
+                caption.append(f"{{\\kf{duration}}}{word}")
+
+            animation = (
+                r"{\an5\pos(360,1030)\fscx80\fscy80"
+                r"\t(0,100,\fscx112\fscy112)"
+                r"\t(100,180,\fscx100\fscy100)}"
+            )
+
+            text = animation + " ".join(caption)
+
+            lines.append(
+                f"Dialogue: 0,{ass_time(first)},{ass_time(last)},"
+                f"Default,,0,0,0,,{text}\n"
+            )
+
+    path.write_text("".join(lines), encoding="utf-8")
 
 def process_job(job_id, source):
     job = JOBS[job_id]
