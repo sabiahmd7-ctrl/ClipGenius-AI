@@ -175,8 +175,8 @@ def process_job(job_id, source):
                        stage=f"Rendering clip {i} of {len(candidates)}")
             clip_id = f"{job_id}_{i}"
             out = OUTPUTS / f"{clip_id}.mp4"
-            srt = OUTPUTS / f"{clip_id}.srt"
-            build_srt(segments, start, end, srt)
+            ass = OUTPUTS / f"{clip_id}.ass"
+            build_ass(segments, start, end, ass)
             # Center crop to a 9:16 portrait frame. Face tracking can be added as a separate vision service.
             vf = "scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280"
             cmd = ["ffmpeg", "-y", "-ss", str(start), "-i", str(source), "-t", str(end-start),
