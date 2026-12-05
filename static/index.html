@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClipGenius AI — Turn long videos into shorts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-icon">✦</div><span>ClipGenius <b>AI</b></span></div>
+  <div class="nav-label">WORKSPACE</div>
+  <button class="nav active" data-view="home">▦ <span>Overview</span></button>
+  <button class="nav" data-view="upload">↑ <span>Upload video</span></button>
+  <button class="nav" data-view="clips">▣ <span>My clips</span><small id="clipCount">0</small></button>
+  <div class="nav-label second">PREFERENCES</div>
+  <button class="nav" data-view="settings">⚙ <span>Settings</span></button>
+  <div class="side-bottom"><div class="pro-mark">✧</div><b>Made for creators</b><p>Turn one long video into a week of content.</p><span class="version">CLIPGENIUS AI · BETA</span></div>
+</aside>
+<main class="main">
+<header class="topbar"><div class="crumb">Workspace <span>/</span> <b id="pageName">Overview</b></div><div class="top-right"><span class="status-dot"></span> Local processing <div class="avatar">CG</div></div></header>
+<section id="homeView" class="view">
+  <div class="hero"><div><div class="eyebrow"><span class="spark">✦</span> YOUR AI VIDEO WORKSPACE</div><h1>Make every moment<br> <span>count.</span></h1><p>Transform long videos into scroll-stopping short clips with AI-powered transcription and smart moment detection.</p><button class="primary" id="startUpload">＋ Create clips <span>→</span></button></div><div class="hero-art"><div class="orbit o1"></div><div class="orbit o2"></div><div class="play-card"><div class="play">▶</div><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small>LONG VIDEO</small></div><div class="float-tag">✦ AI MAGIC</div><div class="float-tag tag2">9:16 READY</div></div></div>
+  <div class="section-head"><div><h2>Your workspace</h2><p>Everything you need to create more, faster.</p></div><span class="live-pill">● SYSTEM READY</span></div>
+  <div class="stats"><div class="stat"><span class="stat-icon purple">▣</span><small>CLIPS CREATED</small><strong id="statClips">0</strong><em>Across all projects</em></div><div class="stat"><span class="stat-icon blue">◷</span><small>VIDEOS PROCESSED</small><strong id="statJobs">0</strong><em>Uploaded this session</em></div><div class="stat"><span class="stat-icon pink">✦</span><small>AI ENGINE</small><strong>Ready</strong><em>Whisper + FFmpeg</em></div></div>
+  <div class="section-head recent-head"><div><h2>Recent clips</h2><p>Your latest generated short-form videos.</p></div><button class="text-btn" data-goto="clips">View all →</button></div>
+  <div id="recentClips" class="empty"><div class="empty-icon">▧</div><b>No clips yet</b><p>Upload your first video and let ClipGenius find the moments.</p><button class="secondary" data-goto="upload">Upload a video</button></div>
+</section>
+<section id="uploadView" class="view hidden">
+  <div class="page-title"><div class="eyebrow">CREATE SOMETHING GREAT</div><h1>Upload your <span>video.</span></h1><p>Start with a long-form video. We'll transcribe it, find promising moments and render vertical clips.</p></div>
+  <div class="upload-panel"><input id="fileInput" type="file" accept="video/mp4,video/quicktime,video/x-matroska,video/webm,video/x-m4v" hidden>
+  <div id="dropzone" class="dropzone"><div class="upload-icon">↑</div><h3>Drop your video here</h3><p>or <button id="browse" class="inline-link">browse files</button> from your device</p><div class="file-types">MP4 · MOV · MKV · WEBM <span>MAX 2 GB</span></div></div>
+  <div id="fileInfo" class="file-info hidden"><div class="file-symbol">▶</div><div class="file-meta"><b id="fileName"></b><small id="fileSize"></small></div><button id="removeFile" class="remove">✕</button></div>
+  <div class="upload-options"><div><b>Output format</b><small>Optimized for short-form platforms</small></div><div class="format-chip">▯ 9:16 Vertical</div></div>
+  <button id="processBtn" class="primary wide" disabled>✦ Generate AI clips <span>→</span></button><p class="privacy-note">Your video is processed by the backend you run. Files are stored locally in this starter project.</p>
+  </div>
+  <div id="processing" class="processing hidden"><div class="processing-top"><div><div class="eyebrow">AI ENGINE AT WORK</div><h2 id="stage">Preparing your video...</h2></div><strong id="percent">0%</strong></div><div class="progress"><i id="progressBar"></i></div><div class="process-steps"><span>① Upload</span><span>② Transcribe</span><span>③ Find moments</span><span>④ Render clips</span></div><p id="processError" class="error hidden"></p></div>
+</section>
+<section id="clipsView" class="view hidden">
+  <div class="page-title"><div class="eyebrow">YOUR CONTENT LIBRARY</div><h1>My <span>clips.</span></h1><p>Preview your generated videos and download the ones you love.</p></div>
+  <div id="clipsGrid" class="clip-grid"></div><div id="clipsEmpty" class="empty"><div class="empty-icon">▧</div><b>Your clip library is empty</b><p>Your generated videos will appear here.</p><button class="secondary" data-goto="upload">Create your first clips</button></div>
+</section>
+<section id="settingsView" class="view hidden">
+  <div class="page-title"><div class="eyebrow">PREFERENCES</div><h1>Settings.</h1><p>Configure your local ClipGenius workspace.</p></div>
+  <div class="settings-card"><h3>AI processing</h3><div class="setting-row"><div><b>Speech recognition</b><small>Faster-Whisper · base model by default</small></div><span class="enabled">ENABLED</span></div><div class="setting-row"><div><b>Video rendering</b><small>FFmpeg · H.264 / AAC · 1080 × 1920</small></div><span class="enabled">ENABLED</span></div><div class="setting-row"><div><b>Moment selection</b><small>Transcript density + attention-word scoring</small></div><span class="enabled">BETA</span></div><p class="privacy-note">This starter does not yet include cloud accounts, cloud storage, face tracking, music licensing, or semantic emotion recognition.</p></div>
+</section>
+<footer>CLIPGENIUS AI <span>Built for the next generation of creators ✦</span></footer>
+</main></div>
+<script src="/static/app.js"></script>
+</body></html>
